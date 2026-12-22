@@ -7,6 +7,9 @@ workers_dev = true
 binding = "CARDS_BUCKET"
 bucket_name = "pallattu-opengraph"
 
+[browser]
+binding = "BROWSER"
+
 [vars]
 SERVICE_NAME = "pallattu-opengraph"
 CACHE_CONTROL = "public, max-age=31536000, immutable"

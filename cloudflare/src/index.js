@@ -1,5 +1,6 @@
 import {
   buildCardCacheKey,
+  buildCardHtml,
   buildOpenGraphMeta,
   renderOpenGraphMetaTags,
 } from '../../packages/core/src/index.js';
@@ -38,6 +39,10 @@ function isAuthorized(request, env) {
   return timingSafeEqual(auth.slice(7).trim(), expected);
 }
 
+function isInternalServiceBinding(url) {
+  return url.hostname === 'pallattu-opengraph';
+}
+
 function parseCardRoute(pathname) {
   const match = String(pathname || '').match(/^\/v1\/cards\/([^/]+)\/(.+)$/);
   if (!match) return null;
@@ -70,6 +75,7 @@ export async function handleRequest(request, env) {
       version: '0.1.0',
       dependencies: 0,
       hasBucket: Boolean(env?.CARDS_BUCKET),
+      hasBrowser: Boolean(env?.BROWSER),
     });
   }
 
@@ -133,6 +139,93 @@ export async function handleRequest(request, env) {
         },
       });
       return json({ ok: true, key: cardRoute.cacheKey, contentType, bytes: buffer.byteLength }, 201);
+    }
+
+    if (request.method === 'POST') {
+      if (!isAuthorized(request, env) && !isInternalServiceBinding(url)) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: 'Invalid JSON body' }, 400);
+      }
+
+      if (!body?.force) {
+        const cached = await env.CARDS_BUCKET.get(cardRoute.cacheKey);
+        if (cached) {
+          const cachedType = inferContentType(cardRoute.cacheKey, cached.httpMetadata?.contentType) || 'image/jpeg';
+          return new Response(cached.body, {
+            status: 200,
+            headers: {
+              'Content-Type': cachedType,
+              'Cache-Control': env?.CACHE_CONTROL || DEFAULT_CACHE_CONTROL,
+              'X-Content-Type-Options': 'nosniff',
+              'X-Pallattu-OG-Cache': 'HIT',
+              ETag: cached.httpEtag || '',
+            },
+          });
+        }
+      }
+
+      if (!env?.BROWSER || typeof env.BROWSER.quickAction !== 'function') {
+        return json({ error: 'Browser Run binding is not configured' }, 503);
+      }
+
+      const html = typeof body?.html === 'string' && body.html.trim()
+        ? body.html
+        : (body?.quote ? buildCardHtml(body) : '');
+      if (!html) {
+        return json({ error: 'Provide either quote or html to render a card' }, 400);
+      }
+
+      const width = Math.min(Math.max(Number(body?.width) || 1200, 320), 2400);
+      const height = Math.min(Math.max(Number(body?.height) || 630, 200), 1600);
+      const isPng = cardRoute.cacheKey.endsWith('.png');
+      const screenshotOptions = isPng
+        ? { type: 'png' }
+        : { type: 'jpeg', quality: Math.min(Math.max(Number(body?.quality) || 86, 40), 95) };
+      const contentType = isPng ? 'image/png' : 'image/jpeg';
+
+      const shotRes = await env.BROWSER.quickAction('screenshot', {
+        html,
+        viewport: { width, height },
+        screenshotOptions,
+        gotoOptions: {
+          waitUntil: 'networkidle0',
+          timeout: 12000,
+        },
+      });
+      if (!shotRes?.ok) {
+        const detail = await shotRes?.text?.().catch(() => '');
+        console.error('[pallattu-opengraph] Browser Run screenshot failed:', shotRes?.status, detail);
+        return json({ error: 'Failed to render card', status: shotRes?.status || 502 }, 502);
+      }
+
+      const buffer = await shotRes.arrayBuffer();
+      if (!buffer.byteLength) {
+        return json({ error: 'Rendered card was empty' }, 502);
+      }
+
+      await env.CARDS_BUCKET.put(cardRoute.cacheKey, buffer, {
+        httpMetadata: {
+          contentType,
+          cacheControl: env?.CACHE_CONTROL || DEFAULT_CACHE_CONTROL,
+        },
+      });
+
+      return new Response(buffer, {
+        status: 200,
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': env?.CACHE_CONTROL || DEFAULT_CACHE_CONTROL,
+          'X-Content-Type-Options': 'nosniff',
+          'X-Pallattu-OG-Cache': 'MISS',
+          'X-Pallattu-OG-Rendered': 'browser-run',
+        },
+      });
     }
 
     if (request.method === 'DELETE') {

@@ -26,3 +26,14 @@ Both `@pallattu/opengraph` and the `pallattu-opengraph` Worker keep `"dependenci
 npm test
 npm run deploy
 ```
+
+## Automatic Deploy (GitHub Actions)
+
+Pushes to `main` touching `cloudflare/` or `packages/core/` run tests and automatically deploy the `pallattu-opengraph` Worker via `.github/workflows/deploy-cloudflare.yml`.
+
+Configure these GitHub repository secrets once:
+
+- `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit and R2 permissions)
+- `CLOUDFLARE_ACCOUNT_ID`
+
+If `CLOUDFLARE_API_TOKEN` is not set yet, CI still runs tests and skips the live deploy cleanly.

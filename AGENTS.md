@@ -5,4 +5,8 @@
 - **Security**: `PUT` and `DELETE` card routes require `OPENGRAPH_ADMIN_TOKEN` via `Authorization: Bearer <token>` and fail closed when unset.
 - **Commands**:
   - `npm test` runs Node unit tests across core and Worker handlers.
-  - `npm run deploy` deploys the `pallattu-opengraph` Cloudflare Worker.
+  - `npm run deploy` deploys the `pallattu-opengraph` Cloudflare Worker (prefer pushing to `main` so GitHub Actions deploys automatically).
+- **CI/CD**:
+  - `.github/workflows/ci.yml` runs unit tests on pushes and pull requests.
+  - `.github/workflows/deploy-cloudflare.yml` deploys `cloudflare/` on pushes to `main` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
+  - Do not hardcode `account_id` in `cloudflare/wrangler.toml`.

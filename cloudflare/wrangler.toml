@@ -1,7 +1,6 @@
 name = "pallattu-opengraph"
 main = "src/index.js"
 compatibility_date = "2026-08-18"
-account_id = "642c6a9db0d9a173131975b8cfa9bf53"
 workers_dev = true
 
 [[r2_buckets]]

@@ -1,0 +1,13 @@
+name = "pallattu-opengraph"
+main = "src/index.js"
+compatibility_date = "2026-08-18"
+account_id = "642c6a9db0d9a173131975b8cfa9bf53"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "CARDS_BUCKET"
+bucket_name = "pallattu-opengraph"
+
+[vars]
+SERVICE_NAME = "pallattu-opengraph"
+CACHE_CONTROL = "public, max-age=31536000, immutable"

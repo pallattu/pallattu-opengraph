@@ -1,0 +1,17 @@
+{
+  "name": "pallattu-opengraph-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "author": "Jacob George",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "cloudflare"
+  ],
+  "scripts": {
+    "test": "node --test packages/core/test/*.test.js cloudflare/test/*.test.js",
+    "deploy": "cd cloudflare && npx wrangler deploy",
+    "generate:cards": "node scripts/generate-card-batch.mjs"
+  }
+}

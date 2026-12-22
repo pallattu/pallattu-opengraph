@@ -27,13 +27,11 @@ npm test
 npm run deploy
 ```
 
-## Automatic Deploy (GitHub Actions)
+## Automatic Deploy (Cloudflare Workers Builds)
 
-Pushes to `main` touching `cloudflare/` or `packages/core/` run tests and automatically deploy the `pallattu-opengraph` Worker via `.github/workflows/deploy-cloudflare.yml`.
+This repository is connected to Cloudflare Workers Builds (`pallattu-opengraph`). Every push to `main` runs:
 
-Configure these GitHub repository secrets once:
+- **Build command:** `npm test`
+- **Deploy command:** `cd cloudflare && npx wrangler deploy`
 
-- `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit and R2 permissions)
-- `CLOUDFLARE_ACCOUNT_ID`
-
-If `CLOUDFLARE_API_TOKEN` is not set yet, CI still runs tests and skips the live deploy cleanly.
+No Cloudflare API token is needed in GitHub. GitHub Actions (`.github/workflows/ci.yml`) runs unit tests on pushes and pull requests.

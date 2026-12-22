@@ -8,5 +8,5 @@
   - `npm run deploy` deploys the `pallattu-opengraph` Cloudflare Worker (prefer pushing to `main` so GitHub Actions deploys automatically).
 - **CI/CD**:
   - `.github/workflows/ci.yml` runs unit tests on pushes and pull requests.
-  - `.github/workflows/deploy-cloudflare.yml` deploys `cloudflare/` on pushes to `main` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
+  - Cloudflare Workers Builds deploys `cloudflare/` automatically on pushes to `main` (`Build command: npm test`, `Deploy command: cd cloudflare && npx wrangler deploy`).
   - Do not hardcode `account_id` in `cloudflare/wrangler.toml`.

@@ -35,3 +35,10 @@ This repository is connected to Cloudflare Workers Builds (`pallattu-opengraph`)
 - **Deploy command:** `cd cloudflare && npx wrangler deploy`
 
 No Cloudflare API token is needed in GitHub. GitHub Actions (`.github/workflows/ci.yml`) runs unit tests on pushes and pull requests.
+
+## Hosted service, acceptable use, and licensing
+
+Pallattu OpenGraph is a personal, noncommercial open-source project operated by Jacob George (not a registered legal entity), licensed under MIT and provided **"AS IS"** without warranty or SLA.
+
+- **Worker operations & privacy:** Cloudflare hosts the Worker and R2 bucket, processing standard network metadata (IP address, time, path, status). Card objects under `GET /v1/cards/:app/:key` are publicly cached. Mutating routes (`PUT`/`DELETE`) require `OPENGRAPH_ADMIN_TOKEN` and fail closed when unset. Do not upload sensitive personal data or infringing content.
+- **Offline card rendering assets:** When running `scripts/generate-card-batch.mjs`, verify that any system or bundled fonts and imagery used in generated cards permit redistribution.

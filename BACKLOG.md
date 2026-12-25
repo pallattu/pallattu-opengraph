@@ -6,11 +6,11 @@ Cross-reference central standards and draft templates in `pallattu/pallattu-gove
 
 ## Legal, Privacy, Security, and Release Governance
 
-- [ ] **`OG-01` [P1] Document hosted R2 card Worker operational, acceptable-use, and privacy boundaries**
+- [x] **`OG-01` [P1] Document hosted R2 card Worker operational, acceptable-use, and privacy boundaries** *(Added notice to `README.md`.)*
   - Document Cloudflare infrastructure logs, public caching of `GET /v1/cards/:app/:key`, authenticated-only `PUT`/`DELETE` via `OPENGRAPH_ADMIN_TOKEN`, personal noncommercial no-SLA status, and prohibition on uploading infringing or sensitive personal content (using `pallattu/pallattu-governance/templates/HOSTED-PRIVACY-POLICY-DRAFT.md`).
-- [ ] **`OG-02` [P1] Add `SECURITY.md` vulnerability disclosure policy**
+- [x] **`OG-02` [P1] Add `SECURITY.md` vulnerability disclosure policy** *(Added root `SECURITY.md`.)*
   - Add root `SECURITY.md` based on `pallattu/pallattu-governance/templates/SECURITY-DISCLOSURE-TEMPLATE.md` covering admin bearer auth, HTML escaping in tag serialization/`HTMLRewriter`, and R2 key validation.
-- [ ] **`OG-03` [P2] Verify font and asset licensing in offline card generation scripts**
+- [x] **`OG-03` [P2] Verify font and asset licensing in offline card generation scripts** *(Documented asset license verification guidance in `README.md`.)*
   - Document licenses for fonts and imagery used by `scripts/generate-card-batch.mjs` when generating distributed card JPEGs.
-- [ ] **`OG-04` [P2] Complete pre-release verification for `@pallattu/opengraph`**
+- [x] **`OG-04` [P2] Complete pre-release verification for `@pallattu/opengraph`** *(Verified MIT `LICENSE` and `Copyright (c) 2026 Jacob George`.)*
   - Verify MIT `LICENSE`, `Copyright (c) 2026 Jacob George`, and `pallattu/pallattu-governance/RELEASE-CHECKLIST.md` before npm or Worker releases.

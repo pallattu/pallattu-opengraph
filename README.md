@@ -42,3 +42,7 @@ Pallattu OpenGraph is a personal, noncommercial open-source project operated by 
 
 - **Worker operations & privacy:** Cloudflare hosts the Worker and R2 bucket, processing standard network metadata (IP address, time, path, status). Card objects under `GET /v1/cards/:app/:key` are publicly cached. Mutating routes (`PUT`/`DELETE`) require `OPENGRAPH_ADMIN_TOKEN` and fail closed when unset. Do not upload sensitive personal data or infringing content.
 - **Offline card rendering assets:** When running `scripts/generate-card-batch.mjs`, verify that any system or bundled fonts and imagery used in generated cards permit redistribution.
+
+## Accessibility
+
+See the [accessibility statement](ACCESSIBILITY.md) for our accessibility target and how to report barriers.
